@@ -14,7 +14,7 @@
 		"ext-curl": "*",
 		"ext-json": "*",
 		"ext-openssl": "*",
-		"firebase/php-jwt": "^7.0",
+		"firebase/php-jwt": "^7.0.5",
 		"kevinkaske/pooch": "^1.9.3",
 		"kevinkaske/pooch_signin": "^0.1"
 	},
