@@ -1,5 +1,7 @@
 # pooch_signin_google
 
+[Pooch Sign-in website](https://kevinkaske.github.io/pooch_signin/)
+
 Sign in with Google for [Pooch](https://github.com/kevinkaske/pooch) apps. It's a sign-in method for
 [pooch_signin](https://github.com/kevinkaske/pooch_signin), which keeps the accounts, so an app can offer it alone or
 along with others, such as email links.
