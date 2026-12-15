@@ -1,0 +1,40 @@
+{
+	"name": "kevinkaske/pooch_signin_google",
+	"description": "Sign in with Google for Pooch apps, as a pooch_signin method: OpenID Connect with PKCE and verified ID tokens.",
+	"license": "MIT",
+	"authors": [
+		{
+			"name": "Kevin Kaske"
+		}
+	],
+	"minimum-stability": "dev",
+	"prefer-stable": true,
+	"require": {
+		"php": ">=8.3",
+		"ext-curl": "*",
+		"ext-json": "*",
+		"ext-openssl": "*",
+		"firebase/php-jwt": "^7.0",
+		"kevinkaske/pooch": "^1.9.3",
+		"kevinkaske/pooch_signin": "^0.1"
+	},
+	"require-dev": {
+		"phpunit/phpunit": "^13.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"PoochSigninGoogle\\": "src/"
+		},
+		"files": [
+			"src/register.php"
+		]
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"PoochSigninGoogle\\Tests\\": "tests/"
+		}
+	},
+	"scripts": {
+		"test": "phpunit"
+	}
+}
