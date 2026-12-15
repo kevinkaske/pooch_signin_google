@@ -2,7 +2,9 @@
 
 What changed in each release of pooch_signin_google.
 
-## Unreleased
+## [0.2.0] - 2026-12-15
+Works with pooch_signin 0.2 as well as 0.1.
+
 ### Security
 - An email address is only passed on as verified when Google is the authority on who has it: a `@gmail.com` or
   `@googlemail.com` address, or one at the Workspace domain in the `hd` claim, with `email_verified` true. Before, the
@@ -32,4 +34,5 @@ The first version: Sign in with Google, as a [pooch_signin](https://github.com/k
   verified.
 - A sign-in started to add Google to an account only does that: if it takes too long, it never makes a second account.
 
+[0.2.0]: https://github.com/kevinkaske/pooch_signin_google/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kevinkaske/pooch_signin_google/releases/tag/v0.1.0
