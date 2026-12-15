@@ -90,7 +90,8 @@ trait GoogleActions
 		}
 		$this->signinComplete('google', $claims['sub'], [
 			'email' => is_string($claims['email'] ?? null) ? $claims['email'] : null,
-			'email_verified' => ($claims['email_verified'] ?? null) === true,
+			// Not just Google's claim: the core can open an account with a verified address
+			'email_verified' => Client::emailVerified($claims),
 			'name' => is_string($claims['name'] ?? null) ? $claims['name'] : null,
 			// They chose the account at Google just now, for this. Google can't be made to ask for
 			// the password again: see "How fresh is a fresh sign-in?" in the README.

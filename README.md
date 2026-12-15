@@ -7,7 +7,8 @@ along with others, such as email links.
 - OpenID Connect's authorization code flow, with PKCE, and a state and nonce that each work once.
 - ID tokens are fully checked: the signature (RS256 only) against Google's own keys, the issuer, your client id, the
   times and the nonce.
-- People are known by their Google account id, never their email address.
+- People are known by their Google account id, never their email address, and an address only counts as verified when
+  Google [vouches for it](#which-email-addresses-count-as-verified).
 - It can let in only one Google Workspace domain.
 - No Google SDK. It needs only [firebase/php-jwt](https://github.com/firebase/php-jwt), and Pooch makes the requests.
 
@@ -90,6 +91,28 @@ to your app until their session ends.
 On a server you share with others, set `cache_dir` to a folder only your app can write to. Keys in a file that another
 user owns or could have changed are never used, but another user could stop them from being cached in a shared folder,
 which makes each sign-in a little slower.
+
+## Which email addresses count as verified
+
+pooch_signin uses verified addresses to offer to connect accounts, and with its `accounts_by_email` setting a verified
+address opens the account. So this plugin only says an address is verified when Google's `email_verified` claim is true
+and Google [is the authority on who has it](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token):
+
+- it ends in `@gmail.com` or `@googlemail.com`, or
+- it's at the Google Workspace domain that manages the account (the `hd` claim).
+
+People can also make a Google account with any other address, such as one at Yahoo or their own domain. Google checked
+it then, but not since: the address may have passed to someone else, and its previous owner would still have the Google
+account. Those people's addresses are passed on as unverified, whatever the claim says. The same goes for a Workspace
+account whose address is at another of the organization's domains.
+
+What it means for them depends on your pooch_signin settings:
+
+- **By default** they can sign up and sign in with Google as usual, but aren't offered to connect to an existing account
+  with the same address.
+- **With `accounts_by_email` or `one_account_per_email`** they can't open an account with Google. They sign up another
+  way, such as an [email link](https://github.com/kevinkaske/pooch_signin_passwordless), then add Google from their
+  account page. From then on Google signs them in. Offer another method if you turn either of these on.
 
 ## How fresh is a fresh sign-in?
 

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PoochSigninGoogle\Tests;
 
+use InvalidArgumentException;
 use MysqliDb;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -120,12 +121,12 @@ final class ActionsTest extends TestCase
 		self::assertSame('/orders/5', $this->visit('callback', $this->atGoogle(), $c));
 		$pat = $c->signinUserId();
 		self::assertSame($pat, $this->identities->userFor('google', self::SUB));
-		self::assertSame([$pat, 'google', ['email' => 'pat@example.com', 'email_verified' => true, 'name' => 'Pat Smith', 'fresh' => true]], $c->signedIn);
+		self::assertSame([$pat, 'google', ['email' => 'pat@gmail.com', 'email_verified' => true, 'name' => 'Pat Smith', 'fresh' => true]], $c->signedIn);
 		self::assertSame('/login', $this->visit('start'), 'already signed in');
 
 		// The same account, even with a new email address
 		$_SESSION = [];
-		$this->google->claims = ['email' => 'new@example.com'];
+		$this->google->claims = ['email' => 'new@gmail.com'];
 		self::assertSame('/home', $this->visit('callback', $this->atGoogle()));
 		self::assertSame($pat, $this->controller()->signinUserId());
 		self::assertSame(1, $this->users());
@@ -288,20 +289,70 @@ final class ActionsTest extends TestCase
 
 	public function testConnectingAnAccountWithTheSameEmail(): void
 	{
-		$pat = $this->other('o-pat', 'pat@example.com');
+		$pat = $this->other('o-pat', 'pat@gmail.com');
 		$_SESSION = [];
 		self::assertSame('/signin/connect', $this->visit('callback', $this->atGoogle()));
 		self::assertNull($this->controller()->signinUserId());
 		Intent::begin('confirm', 'other', null);
-		self::assertSame($pat, $this->other('o-pat', 'pat@example.com'));
+		self::assertSame($pat, $this->other('o-pat', 'pat@gmail.com'));
 		self::assertSame($pat, $this->identities->userFor('google', self::SUB));
 
 		// And the other way: Google confirms the account
 		$_SESSION = [];
-		$this->other('o-second', 'pat@example.com');
+		$this->other('o-second', 'pat@gmail.com');
 		Intent::begin('confirm', 'google', null);
 		self::assertSame('/home', $this->visit('callback', $this->atGoogle()));
 		self::assertSame($pat, $this->identities->userFor('other', 'o-second'));
+	}
+
+	public function testAnAddressGoogleDoesntVouchForIsntOfferedAnAccount(): void
+	{
+		$this->other('o-pat', 'pat@elsewhere.example');
+		$_SESSION = [];
+		$this->google->claims = ['email' => 'pat@elsewhere.example'];
+		$c = $this->controller();
+		self::assertSame('/home', $this->visit('callback', $this->atGoogle(), $c), 'a separate account, with no offer');
+		self::assertSame('pat@elsewhere.example', $c->signedIn[2]['email']);
+		self::assertFalse($c->signedIn[2]['email_verified']);
+		self::assertSame(2, $this->users());
+
+		$_SESSION = [];
+		$this->google->claims = ['sub' => 'g-work', 'email' => 'pat@elsewhere.example', 'hd' => 'elsewhere.example'];
+		self::assertSame('/signin/connect', $this->visit('callback', $this->atGoogle()), 'Workspace vouches for it');
+	}
+
+	public function testAccountsByEmail(): void
+	{
+		$this->settings['signin']['accounts_by_email'] = true;
+		try {
+			$this->controller()->signinUserId();
+		} catch (InvalidArgumentException) {
+			self::markTestSkipped('Needs pooch_signin 0.2.');
+		}
+		$pat = $this->other('o-pat', 'pat@gmail.com');
+		$_SESSION = [];
+		self::assertSame('/home', $this->visit('callback', $this->atGoogle()));
+		self::assertSame($pat, $this->controller()->signinUserId(), 'Gmail joins the account');
+
+		// Google's claim alone opens nothing, whether or not there's an account
+		$_SESSION = [];
+		$ana = $this->other('o-ana', 'ana@elsewhere.example');
+		$_SESSION = [];
+		foreach (['ana@elsewhere.example', 'new@elsewhere.example'] as $email) {
+			$this->google->claims = ['sub' => 'g-ana', 'email' => $email];
+			self::assertSame('/login', $this->visit('callback', $this->atGoogle()));
+			self::assertNull($this->controller()->signinUserId());
+		}
+		self::assertSame(2, $this->users());
+
+		// But it can be added to an account, and signs in from then on
+		$this->google->claims = ['sub' => 'g-ana', 'email' => 'ana@elsewhere.example'];
+		$this->other('o-ana', 'ana@elsewhere.example');
+		Intent::begin('link', 'google', $ana);
+		self::assertSame('/account', $this->visit('callback', $this->atGoogle()));
+		$_SESSION = [];
+		self::assertSame('/home', $this->visit('callback', $this->atGoogle()));
+		self::assertSame($ana, $this->controller()->signinUserId());
 	}
 
 	public function testMaxAuthAgeOnlyAppliesToAddingAndConfirming(): void

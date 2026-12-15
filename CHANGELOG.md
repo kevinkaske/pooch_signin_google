@@ -2,6 +2,24 @@
 
 What changed in each release of pooch_signin_google.
 
+## Unreleased
+### Security
+- An email address is only passed on as verified when Google is the authority on who has it: a `@gmail.com` or
+  `@googlemail.com` address, or one at the Workspace domain in the `hd` claim, with `email_verified` true. Before, the
+  claim alone was enough, and a previous owner of any other address could still have it. Google accounts with other
+  addresses are no longer offered to connect to an account with the same address, and with `one_account_per_email` or
+  `accounts_by_email` they can't open an account: people sign up another way, then add Google. See
+  [Which email addresses count as verified](README.md#which-email-addresses-count-as-verified).
+
+  Sign-ins saved by 0.1.0 are corrected when each person next signs in with Google. Before turning on
+  `accounts_by_email`, correct them all at once. This also marks Workspace addresses unverified until their next
+  sign-in:
+
+  ```sql
+  UPDATE signin_identities SET email_verified = 0
+  WHERE method = 'google' AND email NOT LIKE '%@gmail.com' AND email NOT LIKE '%@googlemail.com';
+  ```
+
 ## [0.1.0] - 2026-12-15
 The first version: Sign in with Google, as a [pooch_signin](https://github.com/kevinkaske/pooch_signin) method.
 

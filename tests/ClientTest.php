@@ -317,6 +317,37 @@ final class ClientTest extends TestCase
 		}
 	}
 
+	public static function emails(): array
+	{
+		return [
+			'gmail' => [true, ['email' => 'pat@gmail.com']],
+			'googlemail' => [true, ['email' => 'pat@googlemail.com']],
+			'gmail in capitals' => [true, ['email' => 'Pat@GMail.com']],
+			'workspace' => [true, ['email' => 'pat@example.com', 'hd' => 'example.com']],
+			'workspace in capitals' => [true, ['email' => 'pat@Example.com', 'hd' => 'eXample.com']],
+			'workspace, address at another domain' => [false, ['email' => 'pat@other.example', 'hd' => 'example.com']],
+			'workspace, address at a subdomain' => [false, ['email' => 'pat@mail.example.com', 'hd' => 'example.com']],
+			'workspace, address at a longer domain' => [false, ['email' => 'pat@notexample.com', 'hd' => 'example.com']],
+			'not google\'s' => [false, ['email' => 'pat@example.com']],
+			'looks like gmail' => [false, ['email' => 'pat@notgmail.com']],
+			'gmail in front' => [false, ['email' => 'pat@gmail.com.evil.example']],
+			'two @' => [false, ['email' => 'pat@evil.example@gmail.com']],
+			'line break' => [false, ['email' => "pat@gmail.com\n"]],
+			'gmail, claim false' => [false, ['email' => 'pat@gmail.com', 'email_verified' => false]],
+			'workspace, claim false' => [false, ['email' => 'pat@example.com', 'hd' => 'example.com', 'email_verified' => false]],
+			'claim as text' => [false, ['email' => 'pat@gmail.com', 'email_verified' => 'true']],
+			'no claim' => [false, ['email' => 'pat@gmail.com', 'email_verified' => null]],
+			'no email' => [false, ['email' => null]],
+			'odd hd' => [false, ['email' => 'pat@example.com', 'hd' => ['example.com']]],
+		];
+	}
+
+	#[DataProvider('emails')]
+	public function testEmailIsOnlyVerifiedWhenGoogleVouchesForIt(bool $expected, array $changes): void
+	{
+		self::assertSame($expected, Client::emailVerified($this->client()->verify($this->google->token('n1', $changes), 'n1')));
+	}
+
 	public function testAuthTimeWhenAsked(): void
 	{
 		$client = $this->client();

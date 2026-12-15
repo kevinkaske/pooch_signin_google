@@ -144,6 +144,24 @@ final class Client
 		return $claims;
 	}
 
+	/**
+	 * Whether Google vouches that the person has this address now: a Gmail address, or one at the
+	 * Workspace domain that manages the account. For any other, the email_verified claim only says
+	 * they had it once, and it may be someone else's by now.
+	 *
+	 * @param array<string,mixed> $claims from finish() or verify()
+	 */
+	public static function emailVerified(array $claims): bool
+	{
+		$email = $claims['email'] ?? null;
+		if (($claims['email_verified'] ?? null) !== true || !is_string($email) || !preg_match('/^[^@\s]+@([^@\s]+)$/D', $email, $m)) {
+			return false;
+		}
+		$domain = strtolower($m[1]);
+		return in_array($domain, ['gmail.com', 'googlemail.com'], true)
+			|| (is_string($claims['hd'] ?? null) && strtolower($claims['hd']) === $domain);
+	}
+
 	/** Checks the signature, and the times the token has */
 	private static function decode(#[SensitiveParameter] string $idToken, \Firebase\JWT\Key $key): array
 	{

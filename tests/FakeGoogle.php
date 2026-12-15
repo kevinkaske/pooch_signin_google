@@ -75,7 +75,7 @@ final class FakeGoogle
 			'azp' => self::CLIENT_ID,
 			'aud' => self::CLIENT_ID,
 			'sub' => '110169484474386276334',
-			'email' => 'pat@example.com',
+			'email' => 'pat@gmail.com',
 			'email_verified' => true,
 			'name' => 'Pat Smith',
 			'nonce' => $nonce,
