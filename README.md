@@ -116,7 +116,7 @@ People only see a short message. The reason is in the error log, on a line start
 | --- | --- |
 | `redirect_uri_mismatch` (on Google's page) | The redirect URI in Google Cloud Console isn't exactly `$config['address']` plus `/google/callback`. |
 | `invalid_client` | The client id or secret is wrong. |
-| `invalid_grant` | The code was already used or too old, often because the callback page was reloaded. |
+| `invalid_grant` | Google didn't accept the code, such as one that's too old. Trying again gets a new one. |
 | wrong issue time, `iat`, expired | The server's clock is off by more than a minute. |
 
 "That Google sign-in expired" each time means the session was lost: check that `$config['address']` is the address people
